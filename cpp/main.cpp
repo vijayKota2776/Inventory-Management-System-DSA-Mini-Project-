@@ -207,6 +207,37 @@ public:
     }
 
     // ========================================================================
+    // FEATURE: Remove Product by ID
+    // ========================================================================
+    bool removeProduct(int id) {
+        if (products.empty()) {
+            std::cout << " [!] Inventory is empty. No products to remove.\n";
+            return false;
+        }
+
+        int index = binarySearch(id);
+        if (index == -1) {
+            std::cout << " [!] Error: Product with ID " << id << " not found.\n";
+            return false;
+        }
+
+        std::string removedName = products[index].name;
+
+        // Erase element from vector (shifts subsequent elements left)
+        products.erase(products.begin() + index);
+
+        // Rebuild prefix sum array
+        rebuildPrefixSum();
+
+        // Automatically save updated inventory to file
+        saveToFile();
+
+        std::cout << " [-] Product removed successfully and updated in '" << filename << "':\n";
+        std::cout << "     [ID: " << id << " | Name: " << removedName << "]\n";
+        return true;
+    }
+
+    // ========================================================================
     // FEATURE 2: Search Product by ID (O(log n))
     // ========================================================================
     bool searchProduct(int id) const {
@@ -378,14 +409,15 @@ void printBanner() {
 void printMenu() {
     std::cout << "\n------------------------- MENU --------------------------------\n";
     std::cout << "  1. Add New Product                                           \n";
-    std::cout << "  2. Search Product by ID                                      \n";
-    std::cout << "  3. Update Stock Quantity                                     \n";
-    std::cout << "  4. Display All Products                                      \n";
-    std::cout << "  5. Calculate Total Stock                                     \n";
-    std::cout << "  6. Calculate Stock in ID Range                               \n";
+    std::cout << "  2. Remove Product                                            \n";
+    std::cout << "  3. Search Product by ID                                      \n";
+    std::cout << "  4. Update Stock Quantity                                     \n";
+    std::cout << "  5. Display All Products                                      \n";
+    std::cout << "  6. Calculate Total Stock                                     \n";
+    std::cout << "  7. Calculate Stock in ID Range                               \n";
     std::cout << "  0. Exit Application                                          \n";
     std::cout << "---------------------------------------------------------------\n";
-    std::cout << " Enter your choice [0-6]: ";
+    std::cout << " Enter your choice [0-7]: ";
 }
 
 // ============================================================================
@@ -432,6 +464,18 @@ int main() {
             }
             case 2: {
                 int id;
+                std::cout << "\n--- Remove Product ---\n";
+                std::cout << " Enter Product ID to remove: ";
+                if (!(std::cin >> id)) {
+                    std::cout << " [!] Invalid ID. Must be an integer.\n";
+                    clearInputBuffer();
+                    break;
+                }
+                inventory.removeProduct(id);
+                break;
+            }
+            case 3: {
+                int id;
                 std::cout << "\n--- Search Product by ID ---\n";
                 std::cout << " Enter Product ID to search: ";
                 if (!(std::cin >> id)) {
@@ -442,7 +486,7 @@ int main() {
                 inventory.searchProduct(id);
                 break;
             }
-            case 3: {
+            case 4: {
                 int id, delta;
                 std::cout << "\n--- Update Stock Quantity ---\n";
                 std::cout << " Enter Product ID: ";
@@ -460,18 +504,18 @@ int main() {
                 inventory.updateStock(id, delta);
                 break;
             }
-            case 4: {
+            case 5: {
                 inventory.displayInventory();
                 break;
             }
-            case 5: {
+            case 6: {
                 long long total = inventory.getTotalStock();
                 std::cout << "\n=========================================\n";
                 std::cout << " Total Stock: " << total << " units\n";
                 std::cout << "=========================================\n";
                 break;
             }
-            case 6: {
+            case 7: {
                 int startId, endId;
                 std::cout << "\n--- Calculate Stock in ID Range ---\n";
                 std::cout << " Enter Start Product ID: ";
@@ -494,7 +538,7 @@ int main() {
                 break;
             }
             default: {
-                std::cout << " [!] Invalid option. Please select 0 to 6.\n";
+                std::cout << " [!] Invalid option. Please select 0 to 7.\n";
                 break;
             }
         }
