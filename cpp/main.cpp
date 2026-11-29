@@ -1,24 +1,3 @@
-/**
- * ============================================================================
- * Project: Inventory Management System (DSA Mini Project)
- * Language: C++17
- * Author: Vijay Kota
- * Repository: https://github.com/vijayKota2776/Inventory-Management-System-DSA-Mini-Project-.git
- *
- * Project Statement:
- *   "Maintain product quantities, update stock and calculate total stock
- *    across a given range of product IDs."
- *
- * Core DSA Implemented:
- *   1. Vector (Dynamic Array) : Contiguous memory storage of products
- *   2. Struct (Product)       : Groups product ID, name, and stock quantity
- *   3. Ordered Insertion      : Keeps products sorted by ID for fast lookups
- *   4. Binary Search          : O(log n) product search and boundary lookup
- *   5. Prefix Sum Array       : O(1) total stock & O(log n) range stock query
- *   6. File Storage           : Automatically persists inventory to inventory_data.txt
- * ============================================================================
- */
-
 #include <iostream>
 #include <vector>
 #include <string>
@@ -28,32 +7,21 @@
 #include <fstream>
 #include <sstream>
 
-// ============================================================================
-// 1. DATA STRUCTURE: Product Struct
-// ============================================================================
 struct Product {
-    int id;           // Unique Product ID
-    std::string name; // Product Name
-    int quantity;     // Stock Quantity (always >= 0)
+    int id;
+    std::string name;
+    int quantity;
 
     Product(int p_id = 0, const std::string& p_name = "", int p_qty = 0)
         : id(p_id), name(p_name), quantity(p_qty) {}
 };
 
-// ============================================================================
-// 2. CLASS: Inventory
-// ============================================================================
 class Inventory {
 private:
-    std::vector<Product> products;      // Dynamic array storing products sorted by ID
-    std::vector<long long> prefixSum;   // Prefix sum array for constant-time range sums
-    const std::string filename = "inventory_data.txt"; // Persistent file storage
+    std::vector<Product> products;
+    std::vector<long long> prefixSum;
+    const std::string filename = "inventory_data.txt";
 
-    /**
-     * @brief Recomputes the prefix sum array in O(n) time.
-     * prefixSum[0] = 0
-     * prefixSum[i] = prefixSum[i - 1] + products[i - 1].quantity
-     */
     void rebuildPrefixSum() {
         prefixSum.assign(products.size() + 1, 0);
         for (size_t i = 0; i < products.size(); ++i) {
@@ -64,45 +32,30 @@ private:
 public:
     Inventory() {
         prefixSum.push_back(0);
-        // Automatically load persistent data from file on startup
         loadFromFile();
     }
 
-    // ========================================================================
-    // FILE STORAGE: Save to File
-    // ========================================================================
     bool saveToFile() const {
         std::ofstream outFile(filename);
-        if (!outFile.is_open()) {
-            std::cout << " [!] Warning: Could not write to file '" << filename << "'.\n";
-            return false;
-        }
+        if (!outFile.is_open()) return false;
 
         outFile << "# INVENTORY DATABASE (Format: ID,Product_Name,Quantity)\n";
         for (const auto& prod : products) {
             outFile << prod.id << "," << prod.name << "," << prod.quantity << "\n";
         }
-
         outFile.close();
         return true;
     }
 
-    // ========================================================================
-    // FILE STORAGE: Load from File
-    // ========================================================================
     bool loadFromFile() {
         std::ifstream inFile(filename);
-        if (!inFile.is_open()) {
-            // If file doesn't exist yet, start fresh
-            return false;
-        }
+        if (!inFile.is_open()) return false;
 
         products.clear();
         std::string line;
-        int count = 0;
 
         while (std::getline(inFile, line)) {
-            if (line.empty() || line[0] == '#') continue; // Skip comments and empty lines
+            if (line.empty() || line[0] == '#') continue;
 
             std::stringstream ss(line);
             std::string idStr, name, qtyStr;
@@ -114,7 +67,6 @@ public:
                     int id = std::stoi(idStr);
                     int qty = std::stoi(qtyStr);
 
-                    // Insert maintaining sorted order
                     auto it = std::lower_bound(
                         products.begin(), products.end(), id,
                         [](const Product& p, int val) { return p.id < val; }
@@ -122,27 +74,17 @@ public:
 
                     if (it == products.end() || it->id != id) {
                         products.insert(it, Product(id, name, qty));
-                        count++;
                     }
                 } catch (...) {
-                    // Skip invalid lines
                 }
             }
         }
 
         inFile.close();
         rebuildPrefixSum();
-
-        if (count > 0) {
-            std::cout << " [*] Automatically loaded " << count 
-                      << " product(s) from '" << filename << "'.\n";
-        }
         return true;
     }
 
-    // ========================================================================
-    // DSA ALGORITHM: Binary Search by Product ID (O(log n))
-    // ========================================================================
     int binarySearch(int targetId) const {
         if (products.empty()) return -1;
 
@@ -150,22 +92,19 @@ public:
         int right = static_cast<int>(products.size()) - 1;
 
         while (left <= right) {
-            int mid = left + (right - left) / 2; // Prevents integer overflow
+            int mid = left + (right - left) / 2;
 
             if (products[mid].id == targetId) {
-                return mid; // Found
+                return mid;
             } else if (products[mid].id < targetId) {
-                left = mid + 1; // Search right half
+                left = mid + 1;
             } else {
-                right = mid - 1; // Search left half
+                right = mid - 1;
             }
         }
-        return -1; // Not found
+        return -1;
     }
 
-    // ========================================================================
-    // FEATURE 1: Maintain Product Quantities — Add New Product (Ordered Insertion)
-    // ========================================================================
     bool addProduct(int id, const std::string& name, int quantity) {
         if (id <= 0) {
             std::cout << " [!] Error: Product ID must be a positive integer.\n";
@@ -180,35 +119,25 @@ public:
             return false;
         }
 
-        // Binary search for insertion position using lower_bound: O(log n)
         auto it = std::lower_bound(
             products.begin(), products.end(), id,
             [](const Product& p, int val) { return p.id < val; }
         );
 
-        // Prevent duplicate IDs
         if (it != products.end() && it->id == id) {
-            std::cout << " [!] Error: Duplicate Product ID (" << id << ") already exists!\n";
+            std::cout << " [!] Error: Duplicate Product ID (" << id << ") already exists.\n";
             return false;
         }
 
-        // Ordered insertion: O(n) shifting to maintain strictly sorted order
         products.insert(it, Product(id, name, quantity));
-
-        // Rebuild prefix sum array
         rebuildPrefixSum();
-
-        // Automatically save updated inventory to file
         saveToFile();
 
-        std::cout << " [+] Product added successfully and saved to '" << filename << "':\n";
-        std::cout << "     [ID: " << id << " | Name: " << name << " | Quantity: " << quantity << "]\n";
+        std::cout << " [+] Product added successfully:\n";
+        std::cout << "     ID: " << id << " | Name: " << name << " | Quantity: " << quantity << "\n";
         return true;
     }
 
-    // ========================================================================
-    // FEATURE: Remove Product by ID
-    // ========================================================================
     bool removeProduct(int id) {
         if (products.empty()) {
             std::cout << " [!] Inventory is empty. No products to remove.\n";
@@ -222,24 +151,15 @@ public:
         }
 
         std::string removedName = products[index].name;
-
-        // Erase element from vector (shifts subsequent elements left)
         products.erase(products.begin() + index);
-
-        // Rebuild prefix sum array
         rebuildPrefixSum();
-
-        // Automatically save updated inventory to file
         saveToFile();
 
-        std::cout << " [-] Product removed successfully and updated in '" << filename << "':\n";
-        std::cout << "     [ID: " << id << " | Name: " << removedName << "]\n";
+        std::cout << " [-] Product removed successfully:\n";
+        std::cout << "     ID: " << id << " | Name: " << removedName << "\n";
         return true;
     }
 
-    // ========================================================================
-    // FEATURE 2: Search Product by ID (O(log n))
-    // ========================================================================
     bool searchProduct(int id) const {
         if (products.empty()) {
             std::cout << " [!] Inventory is empty.\n";
@@ -248,7 +168,7 @@ public:
 
         int index = binarySearch(id);
         if (index == -1) {
-            std::cout << " [x] Product with ID " << id << " not found in inventory.\n";
+            std::cout << " [!] Product with ID " << id << " not found.\n";
             return false;
         }
 
@@ -262,9 +182,6 @@ public:
         return true;
     }
 
-    // ========================================================================
-    // FEATURE 3: Update Stock Quantity
-    // ========================================================================
     int getProductQuantity(int id, std::string& outName) const {
         int idx = binarySearch(id);
         if (idx == -1) return -1;
@@ -287,13 +204,13 @@ public:
         int currentQty = products[index].quantity;
         int newQty = currentQty;
 
-        if (option == 1) { // Add
+        if (option == 1) {
             if (amount < 0) {
                 std::cout << " [!] Error: Quantity to add cannot be negative.\n";
                 return false;
             }
             newQty = currentQty + amount;
-        } else if (option == 2) { // Deduct
+        } else if (option == 2) {
             if (amount < 0) {
                 std::cout << " [!] Error: Quantity to deduct cannot be negative.\n";
                 return false;
@@ -304,7 +221,7 @@ public:
                 return false;
             }
             newQty = currentQty - amount;
-        } else if (option == 3) { // Set exact
+        } else if (option == 3) {
             if (amount < 0) {
                 std::cout << " [!] Error: Stock quantity cannot be negative.\n";
                 return false;
@@ -317,8 +234,6 @@ public:
 
         products[index].quantity = newQty;
         rebuildPrefixSum();
-
-        // Automatically save updated inventory to file
         saveToFile();
 
         std::cout << "\n [+] Stock updated successfully:\n";
@@ -330,9 +245,6 @@ public:
         return true;
     }
 
-    // ========================================================================
-    // FEATURE 4: Display All Products (Sorted by Product ID)
-    // ========================================================================
     void displayInventory() const {
         if (products.empty()) {
             std::cout << "\n [i] Inventory is currently empty.\n";
@@ -362,44 +274,33 @@ public:
         std::cout << "======================================================================\n\n";
     }
 
-    // ========================================================================
-    // FEATURE 5: Calculate Total Stock Across All Products (O(1))
-    // ========================================================================
     long long getTotalStock() const {
         if (products.empty()) return 0;
-        // prefixSum.back() holds the sum of all elements in constant time
         return prefixSum.back();
     }
 
-    // ========================================================================
-    // FEATURE 6: Calculate Total Stock Across a Given Range of Product IDs (O(log n))
-    // ========================================================================
     long long getRangeStock(int startId, int endId) const {
         if (products.empty()) {
             std::cout << " [!] Inventory is empty.\n";
             return 0;
         }
 
-        // Auto-correct if user gives inverted range
         if (startId > endId) {
             std::swap(startId, endId);
         }
 
-        // Binary search for left boundary: first product with id >= startId
         auto itLeft = std::lower_bound(
             products.begin(), products.end(), startId,
             [](const Product& p, int val) { return p.id < val; }
         );
 
-        // Binary search for right boundary: first product with id > endId
         auto itRight = std::upper_bound(
             products.begin(), products.end(), endId,
             [](int val, const Product& p) { return val < p.id; }
         );
 
-        // Check if any product falls within the queried range
         if (itLeft == products.end() || itLeft >= itRight) {
-            std::cout << " [i] No products found in the ID range [" << startId << " .. " << endId << "].\n";
+            std::cout << " [!] No products found in the ID range [" << startId << " .. " << endId << "].\n";
             std::cout << "     Total Stock in Range: 0 units\n";
             return 0;
         }
@@ -407,7 +308,6 @@ public:
         int leftIdx = static_cast<int>(std::distance(products.begin(), itLeft));
         int rightIdx = static_cast<int>(std::distance(products.begin(), itRight)) - 1;
 
-        // Prefix Sum formula: RangeSum = prefix[rightIdx + 1] - prefix[leftIdx]
         long long rangeSum = prefixSum[rightIdx + 1] - prefixSum[leftIdx];
 
         std::cout << "\n----------------- RANGE STOCK RESULT -----------------\n";
@@ -420,9 +320,6 @@ public:
     }
 };
 
-// ============================================================================
-// HELPER FUNCTIONS FOR USER INPUT
-// ============================================================================
 void clearInputBuffer() {
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -448,9 +345,6 @@ void printMenu() {
     std::cout << " Enter your choice [0-7]: ";
 }
 
-// ============================================================================
-// MAIN FUNCTION
-// ============================================================================
 int main() {
     Inventory inventory;
     printBanner();
@@ -459,7 +353,7 @@ int main() {
     while (choice != 0) {
         printMenu();
         if (!(std::cin >> choice)) {
-            std::cout << " [!] Invalid input! Please enter a number between 0 and 6.\n";
+            std::cout << " [!] Invalid input! Please enter a number between 0 and 7.\n";
             clearInputBuffer();
             continue;
         }
@@ -591,7 +485,7 @@ int main() {
                 break;
             }
             case 0: {
-                std::cout << "\n Exiting Inventory Management System. Data saved to 'inventory_data.txt'. Goodbye!\n";
+                std::cout << "\n Exiting Inventory Management System. Goodbye!\n";
                 break;
             }
             default: {
