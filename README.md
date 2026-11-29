@@ -5,7 +5,7 @@
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)]()
 
-> A high-performance, educational Data Structures and Algorithms (DSA) mini project demonstrating **Vector (Dynamic Arrays)**, **Ordered Insertion**, **Logarithmic Binary Search**, and **Prefix Sum Range Queries** in C++17, accompanied by an interactive developer documentation & visualizer website.
+> A high-performance, educational Data Structures and Algorithms (DSA) mini project demonstrating **Vector (Dynamic Arrays)**, **Ordered Insertion**, **Logarithmic Binary Search**, and **Prefix Sum Range Queries** in C++17 with automatic file persistence.
 
 ---
 
@@ -18,7 +18,7 @@ Traditional introductory inventory applications rely on naive CRUD operations an
 2. **Logarithmic Product Search:** Guarantee $O(\log n)$ product lookups using custom Binary Search over sorted Product IDs.
 3. **Instant Aggregations:** Deliver $O(1)$ whole-inventory stock totals and $O(\log n)$ arbitrary ID range queries using **Prefix Sum Arrays**.
 4. **Data Integrity:** Prevent duplicate Product IDs, reject negative stock mutations, handle zero-quantity items safely, and validate all user inputs.
-5. **Viva-Ready Documentation:** Provide a full responsive documentation website with step-by-step visualizers and 35+ defense questions.
+5. **File Persistence:** Automatically load and save inventory records to disk for persistent data storage.
 
 ---
 
@@ -118,11 +118,6 @@ inventory-management-dsa/
 ├── cpp/
 │   └── main.cpp          # Full C++17 menu-driven inventory application
 │
-├── docs/
-│   ├── index.html        # Interactive educational documentation & visualizer
-│   ├── style.css         # Dark engineering developer dashboard styling
-│   └── script.js         # Interactive simulations, step-by-step visualizers & 35+ Viva FAQs
-│
 ├── inventory_data.txt    # Persistent inventory database file
 ├── .gitignore            # Git ignore file for binaries and system files
 └── README.md             # Comprehensive project documentation & viva guide
@@ -180,34 +175,7 @@ g++ -std=c++17 -Wall -Wextra cpp/main.cpp -o inventory
 
 ---
 
-## 7. How to Open the Documentation Website
-
-The documentation and interactive algorithm companion is completely standalone (zero external libraries, CDNs, or build tools required).
-
-### Option A: Open directly in your browser
-- Simply double-click `docs/index.html` in your file explorer.
-- Or on macOS terminal:
-  ```bash
-  open docs/index.html
-  ```
-- Or on Linux:
-  ```bash
-  xdg-open docs/index.html
-  ```
-- Or on Windows:
-  ```cmd
-  start docs/index.html
-  ```
-
-### Option B: Local Python HTTP Server (Optional)
-```bash
-python3 -m http.server 8000 --directory docs
-```
-Then navigate to `http://localhost:8000` in any web browser.
-
----
-
-## 8. Real-World Applications
+## 7. Real-World Applications
 
 1. **Database Indexing:** B-Tree and B+ Tree leaf pages in relational databases (MySQL, PostgreSQL) maintain sorted keys to execute binary search within disk pages in $O(\log n)$.
 2. **Financial Analytics:** Ledgers and trade exchanges store cumulative trade volumes across timestamps to evaluate turnover between arbitrary dates in $O(1)$ time.
@@ -216,19 +184,19 @@ Then navigate to `http://localhost:8000` in any web browser.
 
 ---
 
-## 9. Limitations & Future Improvements
+## 8. Limitations & Future Improvements
 
 | Current Implementation | Limitations | Proposed Advanced Enhancement |
 | :--- | :--- | :--- |
 | **Ordered Vector** | Insertion and deletion take $O(n)$ due to element shifting. | **Self-Balancing BST (AVL / Red-Black Tree):** Yields $O(\log n)$ insertion, deletion, and search. |
 | **Prefix Sum Array** | Point updates require $O(n)$ prefix array reconstruction. | **Fenwick Tree (Binary Indexed Tree) / Segment Tree:** Enables both point updates and range queries in $O(\log n)$ time. |
-| **In-Memory Storage** | Data resets upon process termination. | **File I/O Serialization:** Append-only log (WAL) or JSON/CSV persistence. |
+| **In-Memory Storage** | Data resets if file is deleted. | **Database Integration:** SQLite / RocksDB key-value engine. |
 
 ---
 
-## 10. Viva Preparation Highlights
+## 9. Viva Preparation Highlights
 
-The included documentation website contains an interactive accordion with **35+ questions and answers** covering:
+Key technical concepts for viva examination:
 - **Vector & Memory:** Dynamic heap allocation, capacity doubling, size vs capacity, random access arithmetic.
 - **Struct vs Class:** Invariant enforcement, public vs private default access, POD data structures.
 - **Binary Search:** Integer overflow prevention (`left + (right - left)/2`), termination conditions, STL bounds.
