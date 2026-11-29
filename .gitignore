@@ -1,0 +1,17 @@
+# Compiled Binaries & Build artifacts
+inventory
+*.exe
+*.out
+*.app
+*.o
+*.obj
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# IDE and Editor configurations
+.vscode/
+.idea/
+*.swp
+*.swo
