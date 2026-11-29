@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management System — DSA Mini Project Documentation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <a href="#" class="nav-brand">
+      <span class="brand-badge">DSA PROJECT</span>
+      <span class="brand-title">Inventory Management System</span>
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#simulation">Live Simulation</a></li>
+        <li><a href="#vector">Vector</a></li>
+        <li><a href="#binary-search">Binary Search</a></li>
+        <li><a href="#prefix-sum">Prefix Sum</a></li>
+        <li><a href="#ordered-insertion">Ordered Insertion</a></li>
+        <li><a href="#stock-update">Stock Update</a></li>
+        <li><a href="#complexity">Complexity</a></li>
+        <li><a href="#applications">Real World</a></li>
+        <li><a href="#viva" class="nav-badge-pill">Viva Prep (35+ Q&A)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="hero-tag">College DSA Mini Project — Third Year CSE</div>
+    <h1 class="hero-title">High-Performance Inventory Engine<br><span>Powered by Classic Data Structures</span></h1>
+    <p class="hero-subtitle">
+      A comprehensive C++17 demonstration of dynamic arrays, ordered insertion, logarithmic binary search, and prefix sum range querying for real-time stock analytics.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-number">O(log n)</div>
+        <div class="stat-label">Product Search</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">O(1)</div>
+        <div class="stat-label">Total Stock Query</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">O(log n)</div>
+        <div class="stat-label">Range Stock Query</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">C++17</div>
+        <div class="stat-label">Core Implementation</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="container">
+
+    <!-- ======================================================================
+         SECTION 1: PROJECT OVERVIEW
+         ====================================================================== -->
+    <section id="overview" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 01</span>
+        <h2 class="section-title">Project Overview &amp; Architecture</h2>
+        <p class="section-desc">
+          High-level objectives, problem formulation, and the computer science fundamentals guiding the implementation.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Problem Statement &amp; Objective</h3>
+          <p style="color: var(--text-muted); margin-bottom: 1rem;">
+            Traditional basic inventory projects rely on simple linear scans (CRUD operations) that take <span class="code-badge">O(n)</span> time for lookups and <span class="code-badge">O(n)</span> time every time total or range quantities are calculated. For large-scale warehouses or e-commerce catalogs with millions of SKUs, linear scanning causes severe query bottlenecks.
+          </p>
+          <p style="color: var(--text-muted);">
+            <strong>Project Objective:</strong> Architect a robust C++ inventory system that maintains product quantities in sorted order, executes product searches in <span class="code-badge">O(log n)</span> using custom Binary Search, answers aggregate total stock queries in <span class="code-badge">O(1)</span>, and resolves arbitrary ID range queries in <span class="code-badge">O(log n)</span> using Prefix Sum Arrays.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Technology Stack &amp; Constraints</h3>
+          <div class="table-wrapper" style="margin-top: 0.5rem;">
+            <table class="data-table">
+              <tr>
+                <td><strong>Core Engine</strong></td>
+                <td><span class="code-badge">C++17</span> with STL (<span class="code-badge">vector</span>, <span class="code-badge">algorithm</span>, <span class="code-badge">iomanip</span>)</td>
+              </tr>
+              <tr>
+                <td><strong>Primary Data Structure</strong></td>
+                <td>Contiguous dynamic array (<span class="code-badge">std::vector&lt;Product&gt;</span>)</td>
+              </tr>
+              <tr>
+                <td><strong>Secondary Data Structure</strong></td>
+                <td>1D Cumulative Sum Array (<span class="code-badge">std::vector&lt;long long&gt; prefixSum</span>)</td>
+              </tr>
+              <tr>
+                <td><strong>Documentation UI</strong></td>
+                <td>Semantic HTML5, Modular CSS3, Vanilla ES6 JavaScript (zero external dependencies)</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem;">
+        <h3 class="card-title">Key Engineering Features</h3>
+        <div class="grid-3" style="margin-top: 1rem;">
+          <div>
+            <h4 style="color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 0.25rem;">1. Duplicate Prevention</h4>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Enforces unique Product IDs on addition by pre-checking existing IDs in logarithmic time.</p>
+          </div>
+          <div>
+            <h4 style="color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 0.25rem;">2. Negative Stock Protection</h4>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Strict invariant validation: quantity cannot fall below 0. Prevents over-deductions.</p>
+          </div>
+          <div>
+            <h4 style="color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 0.25rem;">3. Range Stock Analytics</h4>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Computes total units across any ID range [A..B] inclusive without iterating through items.</p>
+          </div>
+          <div>
+            <h4 style="color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 0.25rem;">4. Zero-Quantity State</h4>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Distinguishes between deleted items and items with zero quantity (Out of Stock alert).</p>
+          </div>
+          <div>
+            <h4 style="color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 0.25rem;">5. Safe Boundary Swapping</h4>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Automatically detects and corrects inverted queries where start ID exceeds end ID.</p>
+          </div>
+          <div>
+            <h4 style="color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 0.25rem;">6. Continuous Prefix Sync</h4>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Rebuilds prefix sum cache after stock mutations to ensure constant-time queries remain valid.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 2: INVENTORY DEMONSTRATION (SIMULATION)
+         ====================================================================== -->
+    <section id="simulation" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 02</span>
+        <h2 class="section-title">Interactive Frontend Inventory Simulation</h2>
+        <p class="section-desc">
+          Test the inventory logic in real-time. This interactive module simulates the algorithmic behavior of the C++ core engine directly in your browser.
+        </p>
+      </div>
+
+      <div class="demo-banner">
+        <span>&#9888;</span>
+        <span><strong>Educational Simulation Notice:</strong> This demonstration executes in client-side JavaScript to visually model the C++ data structures and logic. The actual core application is implemented in native C++17 inside <span class="code-badge">cpp/main.cpp</span>.</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Add Product Form -->
+        <div class="card">
+          <h3 class="card-title">Add New Product (Ordered Insertion)</h3>
+          <p class="card-subtitle">Inserts product into sorted position by Product ID.</p>
+          <div class="controls-row">
+            <div class="form-group" style="flex: 1; min-width: 100px;">
+              <label class="form-label">Product ID</label>
+              <input type="number" id="simAddId" class="input-field" placeholder="e.g. 106" min="1">
+            </div>
+            <div class="form-group" style="flex: 2; min-width: 140px;">
+              <label class="form-label">Product Name</label>
+              <input type="text" id="simAddName" class="input-field" placeholder="e.g. Mechanical Switch">
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 90px;">
+              <label class="form-label">Quantity</label>
+              <input type="number" id="simAddQty" class="input-field" placeholder="e.g. 15" min="0">
+            </div>
+          </div>
+          <button id="simBtnAdd" class="btn btn-primary">Add Product</button>
+        </div>
+
+        <!-- Update Stock Form -->
+        <div class="card">
+          <h3 class="card-title">Stock Quantity Update</h3>
+          <p class="card-subtitle">Modifies stock delta with negative stock prevention.</p>
+          <div class="controls-row">
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label">Target Product ID</label>
+              <input type="number" id="simUpdateId" class="input-field" placeholder="e.g. 102">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label">Stock Change Delta</label>
+              <input type="number" id="simUpdateDelta" class="input-field" placeholder="+10 or -5">
+            </div>
+          </div>
+          <button id="simBtnUpdate" class="btn btn-outline">Apply Stock Change</button>
+        </div>
+      </div>
+
+      <!-- Query Controls -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <h3 class="card-title">Query Operations &amp; Range Analytics</h3>
+        <div class="controls-row" style="margin-top: 1rem;">
+          <div class="form-group" style="flex: 1; min-width: 120px;">
+            <label class="form-label">Search Product ID</label>
+            <input type="number" id="simSearchId" class="input-field" placeholder="ID to lookup">
+          </div>
+          <button id="simBtnSearch" class="btn btn-cyan" style="align-self: flex-end;">Binary Search ID</button>
+
+          <div style="border-left: 1px solid var(--border-color); height: 35px; margin: 0 0.5rem;"></div>
+
+          <div class="form-group" style="flex: 1; min-width: 110px;">
+            <label class="form-label">Range Start ID</label>
+            <input type="number" id="simRangeStart" class="input-field" placeholder="e.g. 101">
+          </div>
+          <div class="form-group" style="flex: 1; min-width: 110px;">
+            <label class="form-label">Range End ID</label>
+            <input type="number" id="simRangeEnd" class="input-field" placeholder="e.g. 104">
+          </div>
+          <button id="simBtnRange" class="btn btn-cyan" style="align-self: flex-end;">Calculate Range Stock</button>
+
+          <button id="simBtnTotal" class="btn btn-outline" style="align-self: flex-end;">Total Stock (O(1))</button>
+          <button id="simBtnReset" class="btn btn-danger btn-sm" style="align-self: flex-end;">Reset Demo Data</button>
+        </div>
+
+        <div id="simLog" class="trace-log">
+          System initialized. Click any action above or inspect the inventory table below.
+        </div>
+      </div>
+
+      <!-- Inventory Table Display -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 class="card-title" style="margin-bottom: 0;">Current Inventory Table (Sorted by ID)</h3>
+          <span id="simSummaryStats" class="code-badge" style="font-size: 0.85rem;">Items: 5 | Total Stock: 135 units</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="simTable">
+            <thead>
+              <tr>
+                <th>Vector Index</th>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th>Stock Quantity</th>
+                <th>Prefix Sum Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="simTableBody">
+              <!-- Dynamically populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 3: VECTOR / DYNAMIC ARRAY
+         ====================================================================== -->
+    <section id="vector" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 03</span>
+        <h2 class="section-title">Vector / Dynamic Array Architecture</h2>
+        <p class="section-desc">
+          Deep dive into why <span class="code-badge">std::vector</span> was chosen over static arrays, internal memory doubling, size vs capacity, and memory layout.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Memory Allocation &amp; Dynamic Growth</h3>
+          <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+            A fixed array (<span class="code-badge">Product arr[100]</span>) requires knowing maximum capacity at compile time, leading to either wasted memory or catastrophic overflow. <span class="code-badge">std::vector</span> allocates memory on the heap and expands dynamically.
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.25rem; line-height: 1.7;">
+            <li><strong>Contiguous Memory:</strong> All elements reside side-by-side in heap memory, granting <span class="code-badge">O(1)</span> random access via pointer arithmetic (<span class="code-badge">*(base + index)</span>).</li>
+            <li><strong>Size (<span class="code-badge">size()</span>):</strong> The number of actual product items stored.</li>
+            <li><strong>Capacity (<span class="code-badge">capacity()</span>):</strong> The total allocated memory slots currently reserved on the heap.</li>
+            <li><strong>Geometric Doubling:</strong> When <span class="code-badge">size == capacity</span>, the vector allocates a new chunk of size <span class="code-badge">2 * capacity</span>, copies/moves existing elements, and deallocates the old memory. This ensures an <em>amortized O(1)</em> insertion cost at the end.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">C++ Struct Implementation</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.5rem;">
+            The <span class="code-badge">Product</span> struct encapsulates all attributes of an inventory item into a single contiguous block:
+          </p>
+          <div class="code-container">
+            <div class="code-header"><span>cpp/Product.hpp</span><span>C++17</span></div>
+            <pre class="code-content"><span class="c-kw">struct</span> <span class="c-type">Product</span> {
+    <span class="c-type">int</span> id;           <span class="c-cmt">// Primary Key (Unique)</span>
+    <span class="c-type">std::string</span> name; <span class="c-cmt">// Name descriptor</span>
+    <span class="c-type">int</span> quantity;     <span class="c-cmt">// Stock count (>= 0)</span>
+
+    <span class="c-fn">Product</span>(<span class="c-type">int</span> p_id = <span class="c-num">0</span>, <span class="c-kw">const</span> <span class="c-type">std::string</span>&amp; p_name = <span class="c-str">""</span>, <span class="c-type">int</span> p_qty = <span class="c-num">0</span>)
+        : id(p_id), name(p_name), quantity(p_qty) {}
+};</pre>
+          </div>
+          <p style="color: var(--text-dim); font-size: 0.82rem;">
+            <strong>Struct vs Class:</strong> In C++, a struct is identically performant to a class. The sole distinction is that struct members default to <span class="code-badge">public</span>, making it ideal for plain data objects (PODs).
+          </p>
+        </div>
+      </div>
+
+      <!-- Dynamic Array Growth Simulation -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <h3 class="card-title">Dynamic Array Capacity &amp; Doubling Simulation</h3>
+        <p class="card-subtitle">Click "Push Element" to observe dynamic resizing, geometric capacity doubling (1 &rarr; 2 &rarr; 4 &rarr; 8), and element indexing in real time.</p>
+        
+        <div class="controls-row">
+          <button id="vecBtnPush" class="btn btn-primary">Push Element (push_back)</button>
+          <button id="vecBtnPop" class="btn btn-outline">Pop Element (pop_back)</button>
+          <button id="vecBtnReset" class="btn btn-danger btn-sm">Reset Vector</button>
+          <span id="vecStats" class="code-badge" style="margin-left: auto;">Size: 0 | Capacity: 0 | Load Factor: 0%</span>
+        </div>
+
+        <div class="vis-container">
+          <div id="vecTrack" class="array-track">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div id="vecLog" class="trace-log">
+          Vector visualizer initialized. Push items to trigger heap reallocations.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 4: BINARY SEARCH VISUALIZATION
+         ====================================================================== -->
+    <section id="binary-search" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 04</span>
+        <h2 class="section-title">Binary Search Algorithm &amp; Step-by-Step Visualizer</h2>
+        <p class="section-desc">
+          How binary search achieves <span class="code-badge">O(log n)</span> time complexity by repeatedly dividing the sorted search interval in half.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Algorithmic Principles &amp; Mechanics</h3>
+          <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+            Linear search inspects every element from index <span class="code-badge">0</span> to <span class="code-badge">n-1</span> (<span class="code-badge">O(n)</span>). In contrast, Binary Search exploits the invariant that the array is <strong>strictly sorted</strong>.
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.25rem; line-height: 1.7;">
+            <li><strong>Initialization:</strong> Set <span class="code-badge">left = 0</span>, <span class="code-badge">right = n - 1</span>.</li>
+            <li><strong>Mid Calculation:</strong> Compute <span class="code-badge">mid = left + (right - left) / 2</span>. We avoid <span class="code-badge">(left + right) / 2</span> to prevent integer arithmetic overflow in 32-bit systems.</li>
+            <li><strong>Comparison:</strong> If <span class="code-badge">target == arr[mid]</span>, target is found.</li>
+            <li><strong>Halving:</strong> If <span class="code-badge">target &gt; arr[mid]</span>, eliminate left half (<span class="code-badge">left = mid + 1</span>). If <span class="code-badge">target &lt; arr[mid]</span>, eliminate right half (<span class="code-badge">right = mid - 1</span>).</li>
+            <li><strong>Termination:</strong> Loop continues while <span class="code-badge">left &le; right</span>. If <span class="code-badge">left &gt; right</span>, target is guaranteed not to exist.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">C++ Source Code Implementation</h3>
+          <div class="code-container">
+            <div class="code-header"><span>cpp/BinarySearch.cpp</span><span>O(log n) Time | O(1) Space</span></div>
+            <pre class="code-content"><span class="c-type">int</span> <span class="c-fn">binarySearch</span>(<span class="c-type">int</span> targetId) <span class="c-kw">const</span> {
+    <span class="c-kw">if</span> (products.empty()) <span class="c-kw">return</span> -<span class="c-num">1</span>;
+    <span class="c-type">int</span> left = <span class="c-num">0</span>, right = (<span class="c-type">int</span>)products.size() - <span class="c-num">1</span>;
+
+    <span class="c-kw">while</span> (left &lt;= right) {
+        <span class="c-type">int</span> mid = left + (right - left) / <span class="c-num">2</span>;
+        <span class="c-kw">if</span> (products[mid].id == targetId)
+            <span class="c-kw">return</span> mid; <span class="c-cmt">// Found at index mid</span>
+        <span class="c-kw">else</span> <span class="c-kw">if</span> (products[mid].id &lt; targetId)
+            left = mid + <span class="c-num">1</span>; <span class="c-cmt">// Discard left half</span>
+        <span class="c-kw">else</span>
+            right = mid - <span class="c-num">1</span>; <span class="c-cmt">// Discard right half</span>
+    }
+    <span class="c-kw">return</span> -<span class="c-num">1</span>; <span class="c-cmt">// Target not found</span>
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Binary Search Visualizer -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <h3 class="card-title">Interactive Step-by-Step Binary Search Runner</h3>
+        <p class="card-subtitle">Select or enter a target Product ID, then step through each iteration to see the search window shrink and the eliminated halves grey out.</p>
+
+        <div class="controls-row">
+          <div class="form-group" style="min-width: 140px;">
+            <label class="form-label">Target Product ID</label>
+            <input type="number" id="bsTargetInput" class="input-field" value="103" placeholder="Target ID">
+          </div>
+          <button id="bsBtnStart" class="btn btn-primary">Initialize Search</button>
+          <button id="bsBtnNext" class="btn btn-cyan" disabled>Next Step &rarr;</button>
+          <button id="bsBtnAuto" class="btn btn-outline" disabled>Auto Play</button>
+          <button id="bsBtnReset" class="btn btn-danger btn-sm">Reset</button>
+
+          <div style="margin-left: auto; display: flex; gap: 0.5rem; align-items: center;">
+            <span id="bsStateBadge" class="code-badge">Ready to search</span>
+          </div>
+        </div>
+
+        <div class="vis-container">
+          <div id="bsTrack" class="array-track">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div id="bsLog" class="trace-log">
+          Select a target ID and click "Initialize Search" to observe step-by-step pointers.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 5: PREFIX SUM VISUALIZATION
+         ====================================================================== -->
+    <section id="prefix-sum" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 05</span>
+        <h2 class="section-title">Prefix Sum Array &amp; Range Stock Calculation</h2>
+        <p class="section-desc">
+          How cumulative precomputation turns expensive <span class="code-badge">O(n)</span> sum loops into instant <span class="code-badge">O(1)</span> subtractions.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">The Prefix Sum Mathematical Formula</h3>
+          <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+            A prefix sum array <span class="code-badge">prefix</span> of size <span class="code-badge">N + 1</span> is constructed where:
+          </p>
+          <div style="background: rgba(56, 189, 248, 0.08); border-left: 3px solid var(--accent-cyan); padding: 0.75rem 1rem; border-radius: 4px; font-family: var(--font-mono); font-size: 0.88rem; color: #bae6fd; margin-bottom: 0.75rem;">
+            prefix[0] = 0<br>
+            prefix[i] = prefix[i - 1] + quantity[i - 1] &nbsp;(for 1 &le; i &le; N)
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.6;">
+            <strong>Range Query Formula:</strong> To calculate the total stock between 0-indexed product positions <span class="code-badge">L</span> and <span class="code-badge">R</span> inclusive:
+          </p>
+          <div style="background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--accent-green); padding: 0.75rem 1rem; border-radius: 4px; font-family: var(--font-mono); font-size: 0.95rem; color: #a7f3d0; margin: 0.75rem 0;">
+            RangeSum(L, R) = prefix[R + 1] - prefix[L]
+          </div>
+          <p style="color: var(--text-dim); font-size: 0.82rem;">
+            <strong>Why the initial zero?</strong> Setting <span class="code-badge">prefix[0] = 0</span> handles queries starting at index <span class="code-badge">L = 0</span> cleanly without needing an <span class="code-badge">if (L == 0)</span> branch: <span class="code-badge">prefix[R+1] - 0</span>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Total Stock in O(1) &amp; Range Query in O(log n)</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.75rem;">
+            Total inventory stock across all products is simply <span class="code-badge">prefix[N]</span>, which executes in exactly <strong>O(1)</strong> time without iterating through items.
+          </p>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.75rem;">
+            For an arbitrary Product ID range <span class="code-badge">[startId .. endId]</span>:
+          </p>
+          <ol style="color: var(--text-muted); font-size: 0.85rem; padding-left: 1.25rem; line-height: 1.6;">
+            <li>Find left boundary index <span class="code-badge">L</span> via <span class="code-badge">std::lower_bound(startId)</span> &rarr; <em>O(log n)</em>.</li>
+            <li>Find right boundary index <span class="code-badge">R</span> via <span class="code-badge">std::upper_bound(endId) - 1</span> &rarr; <em>O(log n)</em>.</li>
+            <li>Subtract <span class="code-badge">prefix[R + 1] - prefix[L]</span> &rarr; <em>O(1)</em>.</li>
+            <li>Total time: <strong>O(log n) + O(log n) + O(1) = O(log n)</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Prefix Sum Interactive Calculator -->
+      <div class="card" style="margin-top: 1.5rem;">
+        <h3 class="card-title">Interactive Prefix Sum Range Visualizer</h3>
+        <p class="card-subtitle">Choose Start and End Product IDs to highlight the range and observe how the boundaries map to prefix indices.</p>
+
+        <div class="controls-row">
+          <div class="form-group">
+            <label class="form-label">Start Product ID</label>
+            <input type="number" id="psStartInput" class="input-field" value="102" min="100">
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Product ID</label>
+            <input type="number" id="psEndInput" class="input-field" value="104" min="100">
+          </div>
+          <button id="psBtnCompute" class="btn btn-cyan" style="align-self: flex-end;">Evaluate Range Sum</button>
+        </div>
+
+        <div class="vis-container">
+          <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 700;">1. Product Quantities Vector (size N)</div>
+          <div id="psProductTrack" class="array-track" style="min-height: 90px; padding-top: 0.5rem;"></div>
+
+          <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-dim); margin: 1.25rem 0 0.5rem; font-weight: 700;">2. Prefix Sum Array (size N + 1, starts with 0)</div>
+          <div id="psPrefixTrack" class="array-track" style="min-height: 90px; padding-top: 0.5rem;"></div>
+        </div>
+
+        <div id="psCalculationBox" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; margin-top: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span style="color: var(--text-dim); font-size: 0.8rem;">FORMULA TRACE:</span>
+              <div id="psFormulaText" style="font-family: var(--font-mono); font-size: 1.1rem; color: var(--accent-cyan); margin-top: 0.2rem;">
+                RangeSum = prefix[4] - prefix[1] = 127 - 25 = 102 units
+              </div>
+            </div>
+            <div id="psResultBadge" class="complexity-pill c-o1" style="font-size: 1rem;">
+              Result: 102 units
+            </div>
+          </div>
+        </div>
+
+        <div id="psLog" class="trace-log">
+          Prefix sum visualization active. Range boundaries are highlighted in purple.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 6: SORTING & ORDERED INSERTION
+         ====================================================================== -->
+    <section id="ordered-insertion" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 06</span>
+        <h2 class="section-title">Sorting &amp; Ordered Insertion</h2>
+        <p class="section-desc">
+          Why keeping the vector sorted at insertion time guarantees fast searches, and the tradeoff between <span class="code-badge">O(log n)</span> search and <span class="code-badge">O(n)</span> shifting.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Why Ordered Insertion?</h3>
+          <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+            If products were appended haphazardly to the vector in <span class="code-badge">O(1)</span>, the vector would become unsorted. Searching an unsorted vector would force a slow <span class="code-badge">O(n)</span> linear search, and computing range sums would require scanning all elements.
+          </p>
+          <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+            By utilizing <strong>Ordered Insertion</strong>:
+          </p>
+          <ul style="color: var(--text-muted); font-size: 0.9rem; padding-left: 1.25rem; line-height: 1.7;">
+            <li>We find the exact insertion index using Binary Search (<span class="code-badge">std::lower_bound</span>) in <strong>O(log n)</strong>.</li>
+            <li>We shift subsequent elements to the right to accommodate the new product in <strong>O(n)</strong>.</li>
+            <li><strong>Total insertion time:</strong> <span class="code-badge">O(log n) + O(n) = O(n)</span>.</li>
+            <li><strong>Payoff:</strong> Subsequent searches and range queries run at blistering <span class="code-badge">O(log n)</span> speeds!</li>
+          </ul>
+        </div>
+
+        <!-- Ordered Insertion Visualizer -->
+        <div class="card">
+          <h3 class="card-title">Ordered Insertion Visualizer</h3>
+          <p class="card-subtitle">Enter a new ID to observe binary search find the target slot and subsequent items shift right.</p>
+
+          <div class="controls-row">
+            <div class="form-group" style="flex: 1;">
+              <label class="form-label">New Product ID</label>
+              <input type="number" id="oiNewId" class="input-field" value="103" placeholder="e.g. 103">
+            </div>
+            <button id="oiBtnInsert" class="btn btn-primary" style="align-self: flex-end;">Simulate Insertion</button>
+            <button id="oiBtnReset" class="btn btn-danger btn-sm" style="align-self: flex-end;">Reset</button>
+          </div>
+
+          <div class="vis-container">
+            <div id="oiTrack" class="array-track">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="oiLog" class="trace-log">
+            Ordered insertion visualizer ready.
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 7: STOCK UPDATE ALGORITHM
+         ====================================================================== -->
+    <section id="stock-update" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 07</span>
+        <h2 class="section-title">Stock Update Algorithm &amp; Prefix Rebuilding</h2>
+        <p class="section-desc">
+          How inventory updates enforce data invariants, prevent negative stock, and trigger prefix sum synchronization.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Algorithmic Lifecycle of a Stock Update</h3>
+        <div class="grid-4" style="margin-top: 1rem;">
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm);">
+            <div style="color: var(--accent-cyan); font-weight: 700; margin-bottom: 0.35rem;">Step 1: Lookup</div>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Locate target product in <span class="code-badge">O(log n)</span> via Binary Search. If not found, abort safely.</p>
+          </div>
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm);">
+            <div style="color: var(--accent-amber); font-weight: 700; margin-bottom: 0.35rem;">Step 2: Validate</div>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Ensure <span class="code-badge">currentQty + delta &ge; 0</span>. Reject over-deductions immediately.</p>
+          </div>
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm);">
+            <div style="color: var(--accent-green); font-weight: 700; margin-bottom: 0.35rem;">Step 3: Mutate</div>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Update the quantity field of the product struct at vector index <span class="code-badge">index</span>.</p>
+          </div>
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm);">
+            <div style="color: var(--accent-purple); font-weight: 700; margin-bottom: 0.35rem;">Step 4: Sync Prefix</div>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Rebuild cumulative sums in <span class="code-badge">O(n)</span> so range queries remain mathematically sound.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 8: COMPLEXITY ANALYSIS
+         ====================================================================== -->
+    <section id="complexity" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 08</span>
+        <h2 class="section-title">Rigorous Complexity Analysis</h2>
+        <p class="section-desc">
+          Theoretical time and auxiliary space complexities for every core algorithm and data operation.
+        </p>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Data Structure / Algorithm</th>
+              <th>Time Complexity</th>
+              <th>Auxiliary Space</th>
+              <th>Justification &amp; Technical Explanation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Add Product</strong></td>
+              <td>Binary Search + Ordered Vector Insert</td>
+              <td><span class="complexity-pill c-on">O(n)</span></td>
+              <td><span class="complexity-pill c-o1">O(1)</span></td>
+              <td>Binary search takes <span class="code-badge">O(log n)</span> to find the slot; shifting elements rightward in <span class="code-badge">std::vector</span> takes <span class="code-badge">O(n)</span>. Prefix rebuild is <span class="code-badge">O(n)</span>. Overall <span class="code-badge">O(n)</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Search Product by ID</strong></td>
+              <td>Iterative Binary Search</td>
+              <td><span class="complexity-pill c-ologn">O(log n)</span></td>
+              <td><span class="complexity-pill c-o1">O(1)</span></td>
+              <td>Halves the search space on each comparison. Best case is <span class="code-badge">O(1)</span> when middle element matches immediately.</td>
+            </tr>
+            <tr>
+              <td><strong>Update Stock</strong></td>
+              <td>Binary Search + Prefix Rebuild</td>
+              <td><span class="complexity-pill c-on">O(n)</span></td>
+              <td><span class="complexity-pill c-o1">O(1)</span></td>
+              <td>Finding product is <span class="code-badge">O(log n)</span>. Updating is <span class="code-badge">O(1)</span>. Synchronizing prefix sum takes a single linear pass of <span class="code-badge">O(n)</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Display All Products</strong></td>
+              <td>Linear Vector Traversal</td>
+              <td><span class="complexity-pill c-on">O(n)</span></td>
+              <td><span class="complexity-pill c-o1">O(1)</span></td>
+              <td>Must iterate through all <span class="code-badge">N</span> products to format and print rows to standard output.</td>
+            </tr>
+            <tr>
+              <td><strong>Calculate Total Stock</strong></td>
+              <td>Prefix Sum Array Direct Access</td>
+              <td><span class="complexity-pill c-o1">O(1)</span></td>
+              <td><span class="complexity-pill c-o1">O(1)</span></td>
+              <td>Instantly accesses <span class="code-badge">prefixSum.back()</span> which holds the precomputed sum of all items.</td>
+            </tr>
+            <tr>
+              <td><strong>Range Stock Query</strong></td>
+              <td>Boundary Binary Search + Prefix Diff</td>
+              <td><span class="complexity-pill c-ologn">O(log n)</span></td>
+              <td><span class="complexity-pill c-o1">O(1)</span></td>
+              <td>Two logarithmic searches (<span class="code-badge">lower_bound</span> and <span class="code-badge">upper_bound</span>) find index boundaries; prefix subtraction is <span class="code-badge">O(1)</span>. Overall <span class="code-badge">O(log n)</span>.</td>
+            </tr>
+            <tr>
+              <td><strong>Prefix Construction</strong></td>
+              <td>Cumulative Sum Single Pass</td>
+              <td><span class="complexity-pill c-on">O(n)</span></td>
+              <td><span class="complexity-pill c-on">O(n)</span></td>
+              <td>Iterates from <span class="code-badge">0</span> to <span class="code-badge">n-1</span>, accumulating running totals into an array of size <span class="code-badge">n + 1</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 9: REAL-WORLD APPLICATIONS
+         ====================================================================== -->
+    <section id="applications" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 09</span>
+        <h2 class="section-title">Real-World Software Engineering Applications</h2>
+        <p class="section-desc">
+          Where dynamic arrays, ordered indexes, binary search, and prefix sums are employed in production systems.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="card-title">Database B-Tree Indexes</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">
+            Relational databases (PostgreSQL, MySQL InnoDB) store index leaf pages in sorted order. Binary search is used internally within disk blocks to locate records in <span class="code-badge">O(log n)</span>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Financial Ledger &amp; Range Sums</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">
+            Accounting software and algorithmic trading desks precompute prefix sums of transaction volumes across timestamps to answer instant quarterly/monthly turnover queries in <span class="code-badge">O(1)</span>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Warehouse Management Systems</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">
+            Automated fulfillment centers (Amazon, Walmart) group inventory by aisle and bin ranges. Range queries determine how many units of stock are clustered in contiguous physical bays.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Audio &amp; Signal Processing</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">
+            Prefix sums (and 2D summed-area tables) are used in real-time computer vision, Box Blur filters, and audio volume envelope integration to compute rolling averages in constant time.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Search Engine Inverted Indexes</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">
+            Search engines maintain sorted postings lists of document IDs containing specific keywords. Intersection of document IDs is achieved through binary search and two-pointer merges.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">E-Commerce Catalog Pricing</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">
+            Filtering products between price range <span class="code-badge">[$50 .. $200]</span> utilizes lower and upper bounds over sorted price indexes to isolate relevant items without full table scans.
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======================================================================
+         SECTION 10: VIVA PREPARATION (35+ QUESTIONS & ACCORDION)
+         ====================================================================== -->
+    <section id="viva" class="section">
+      <div class="section-header">
+        <span class="section-badge">Section 10</span>
+        <h2 class="section-title">Viva Preparation &amp; Defense Guide</h2>
+        <p class="section-desc">
+          Comprehensive collection of 35+ high-yield viva questions with clear, student-friendly answers tailored for third-year engineering examinations.
+        </p>
+      </div>
+
+      <!-- Rapid Revision Cheat Sheet -->
+      <div class="card" style="margin-bottom: 2rem; border-color: rgba(56, 189, 248, 0.3); background: rgba(14, 23, 42, 0.7);">
+        <h3 class="card-title" style="color: var(--accent-cyan);">&#9889; Rapid Revision Viva Cheat Sheet</h3>
+        <div class="grid-3" style="margin-top: 1rem;">
+          <div>
+            <strong style="color: var(--text-main);">Binary Search:</strong>
+            <p style="color: var(--text-muted); font-size: 0.84rem; margin-top: 0.2rem;">
+              Requires sorted array. Halves search space. Mid = <span class="code-badge">L + (R - L) / 2</span>. Time: <em>O(log n)</em>, Space: <em>O(1)</em>.
+            </p>
+          </div>
+          <div>
+            <strong style="color: var(--text-main);">Prefix Sum:</strong>
+            <p style="color: var(--text-muted); font-size: 0.84rem; margin-top: 0.2rem;">
+              Array of size <span class="code-badge">N + 1</span> starting with 0. Range sum formula: <span class="code-badge">prefix[R + 1] - prefix[L]</span>. Total stock: <span class="code-badge">prefix[N]</span> in <em>O(1)</em>.
+            </p>
+          </div>
+          <div>
+            <strong style="color: var(--text-main);">Vector Dynamic Growth:</strong>
+            <p style="color: var(--text-muted); font-size: 0.84rem; margin-top: 0.2rem;">
+              Contiguous memory on heap. Geometric doubling capacity (1, 2, 4, 8...). Amortized insertion: <em>O(1)</em>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="filter-tabs">
+        <button class="tab-btn active" data-filter="all">All Questions (35)</button>
+        <button class="tab-btn" data-filter="overview">Project Overview (4)</button>
+        <button class="tab-btn" data-filter="vector">Vector &amp; Memory (5)</button>
+        <button class="tab-btn" data-filter="struct">Struct &amp; OOP (4)</button>
+        <button class="tab-btn" data-filter="bs">Binary Search (6)</button>
+        <button class="tab-btn" data-filter="prefix">Prefix Sum (6)</button>
+        <button class="tab-btn" data-filter="sort">Sorting &amp; Insertion (4)</button>
+        <button class="tab-btn" data-filter="complexity">Complexity &amp; Tradeoffs (6)</button>
+      </div>
+
+      <!-- Accordion Container -->
+      <div class="accordion" id="vivaAccordion">
+
+        <!-- 1-4: Project Overview -->
+        <div class="accordion-item" data-category="overview">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Overview</span>1. What is the objective of this Inventory Management System project?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>The objective is to implement a high-performance product inventory system demonstrating real Data Structures and Algorithms rather than basic CRUD operations. It uses dynamic vectors, ordered insertion, logarithmic Binary Search for fast item lookups, and a Prefix Sum array to achieve O(1) total stock calculations and O(log n) arbitrary ID range stock queries.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="overview">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Overview</span>2. Why is this project better than a simple CRUD application?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Basic CRUD applications use linear searching and linear summation, leading to O(n) performance bottlenecks on every search and report. This project integrates Binary Search and Prefix Sum arrays, reducing lookups from linear to logarithmic time O(log n) and range queries to constant arithmetic time O(1) once boundaries are located.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="overview">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Overview</span>3. What language and standard are used, and why?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>We use C++17. C++ provides direct memory management, standard template library (STL) containers like std::vector, predictable performance, cache-friendly contiguous data layout, and zero runtime overhead compared to interpreted languages.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="overview">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Overview</span>4. How are edge cases like duplicate IDs and negative quantities handled?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Before adding a product, Binary Search checks if the ID already exists; if found, addition is rejected with an error. When updating stock, the code validates that the resulting quantity (currentQty + delta) is strictly non-negative (&ge; 0). If a deduction exceeds stock, it is aborted safely.</p>
+          </div>
+        </div>
+
+        <!-- 5-9: Vector & Memory -->
+        <div class="accordion-item" data-category="vector">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-vector">Vector</span>5. What is a std::vector in C++?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>std::vector is a sequence container that encapsulates dynamic arrays. Unlike static arrays whose size is fixed at compile time, a vector can grow and shrink dynamically as elements are added or removed, managing its own heap memory automatically.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="vector">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-vector">Vector</span>6. What is the difference between vector size and capacity?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p><strong>Size</strong> is the actual number of elements currently stored in the vector (products.size()). <strong>Capacity</strong> is the total amount of memory currently allocated on the heap, measured in element slots (products.capacity()). Capacity is always greater than or equal to size.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="vector">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-vector">Vector</span>7. How does vector dynamic memory allocation work (geometric doubling)?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>When an element is added to a vector whose size equals capacity, the vector allocates a new contiguous block of memory with double the previous capacity (e.g., 1 &rarr; 2 &rarr; 4 &rarr; 8 &rarr; 16). It moves or copies the old elements to the new block, deletes the old memory, and inserts the new element. This geometric progression ensures amortized O(1) insertion time.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="vector">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-vector">Vector</span>8. Why does vector provide O(1) random access?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Because vector elements are stored in contiguous memory addresses. The address of index i can be computed directly in a single CPU instruction using base pointer arithmetic: address = base_address + (i * sizeof(Product)).</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="vector">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-vector">Vector</span>9. What are the limitations or downsides of using a vector?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Inserting or deleting elements in the middle of a vector requires shifting all subsequent elements, taking O(n) time. Additionally, during reallocation, moving elements causes temporary CPU spikes, and excess allocated capacity can consume unused memory.</p>
+          </div>
+        </div>
+
+        <!-- 10-13: Struct & OOP -->
+        <div class="accordion-item" data-category="struct">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Struct</span>10. What is a struct in C++ and why is it used here?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>A struct is a user-defined composite data type that groups related variables under a single name. Here, the Product struct bundles an integer id, a string name, and an integer quantity together so they can be managed as a cohesive entity.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="struct">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Struct</span>11. What is the difference between a struct and a class in C++?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>In C++, struct and class are functionally identical with only one difference: struct members and inheritance default to <strong>public</strong>, whereas class members and inheritance default to <strong>private</strong>. Structs are traditionally preferred for Plain Old Data (POD) models.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="struct">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Struct</span>12. Why encapsulate the inventory inside an Inventory class?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Encapsulation hides internal data structures (products vector and prefixSum array) as private members. This prevents external code from corrupting the sorted order or leaving the prefix sum unsynchronized, maintaining class invariants.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="struct">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Struct</span>13. What is a class invariant? Give an example from this project.</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>A class invariant is a condition that is always true for the lifetime of an object. In our Inventory class, invariants include: (1) products are always sorted strictly in ascending order by ID, (2) all product IDs are strictly unique, and (3) prefixSum array always matches the current quantities.</p>
+          </div>
+        </div>
+
+        <!-- 14-19: Binary Search -->
+        <div class="accordion-item" data-category="bs">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-bs">Binary Search</span>14. What is Binary Search and what is its primary prerequisite?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Binary Search is a divide-and-conquer search algorithm that finds the position of a target value within a sorted collection in O(log n) time. Its fundamental prerequisite is that the underlying elements must be arranged in sorted order.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="bs">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-bs">Binary Search</span>15. Why do we write mid = left + (right - left) / 2 instead of (left + right) / 2?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Writing (left + right) / 2 can cause 32-bit signed integer overflow when left and right are large positive integers (their sum exceeds 2,147,483,647). Calculating left + (right - left) / 2 is mathematically identical but avoids the overflow entirely.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="bs">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-bs">Binary Search</span>16. What are the best, average, and worst-case complexities of Binary Search?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p><strong>Best Case:</strong> O(1), when the target matches the initial middle element on the first check.<br>
+            <strong>Average Case:</strong> O(log n), when halving the array a logarithmic number of times.<br>
+            <strong>Worst Case:</strong> O(log n), when the target is at the extreme ends or does not exist.<br>
+            <strong>Auxiliary Space:</strong> O(1) for iterative implementation.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="bs">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-bs">Binary Search</span>17. How many comparisons does Binary Search need for 1,000,000 products?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>At most &lceil;log<sub>2</sub>(1,000,000)&rceil; &approx; 20 comparisons. In contrast, linear search would require up to 1,000,000 comparisons. This represents an enormous 50,000x efficiency improvement.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="bs">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-bs">Binary Search</span>18. How does Binary Search terminate when an element is not found?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>The loop condition is while (left &le; right). When the target is not present, left eventually advances past right (left &gt; right), exhausting the search space. The loop terminates and the function returns -1.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="bs">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-bs">Binary Search</span>19. What is the difference between lower_bound and upper_bound in STL?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p><strong>std::lower_bound</strong> returns an iterator to the first element with a value &ge; target. <strong>std::upper_bound</strong> returns an iterator to the first element with a value &gt; target. We use lower_bound for the range start and upper_bound - 1 for the range end.</p>
+          </div>
+        </div>
+
+        <!-- 20-25: Prefix Sum -->
+        <div class="accordion-item" data-category="prefix">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-prefix">Prefix Sum</span>20. What is a Prefix Sum array?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>A Prefix Sum array is an auxiliary data structure where the i-th element stores the cumulative sum of all array elements from index 0 up to index i - 1. It precomputes partial sums to answer range query operations in constant O(1) time.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="prefix">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-prefix">Prefix Sum</span>21. Why does the Prefix Sum array contain N + 1 elements?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>The array has N + 1 elements because index 0 is reserved for 0 (the sum of 0 elements). This enables calculating range sums starting from index 0 using the uniform formula prefix[R + 1] - prefix[L] without requiring special conditional checks for index 0.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="prefix">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-prefix">Prefix Sum</span>22. How does the Range Sum formula prefix[R + 1] - prefix[L] work?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>prefix[R + 1] contains the sum of elements from index 0 through R. prefix[L] contains the sum of elements from index 0 through L - 1. Subtracting prefix[L] removes the prefix before index L, leaving precisely the sum of elements from L through R.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="prefix">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-prefix">Prefix Sum</span>23. What happens if missing Product IDs exist within the queried range?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Because products are stored in sorted order by existing IDs, Binary Search (lower_bound and upper_bound) locates the existing products whose IDs fall between [startId .. endId]. Missing IDs do not have entries and contribute zero stock, satisfying project requirements correctly.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="prefix">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-prefix">Prefix Sum</span>24. What is the time complexity to calculate total stock of all products?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Strictly O(1). The total stock across all products is stored directly in prefixSum.back() (which is prefixSum[N]). It requires zero loops or iterations.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="prefix">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-prefix">Prefix Sum</span>25. What is the tradeoff of using a Prefix Sum array?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>The tradeoff is that queries become lightning fast O(1), but any mutation (adding a product or modifying stock quantity) requires rebuilding or shifting the prefix array, taking O(n) time and O(n) auxiliary space.</p>
+          </div>
+        </div>
+
+        <!-- 26-29: Sorting & Ordered Insertion -->
+        <div class="accordion-item" data-category="sort">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-sort">Sorting</span>26. What is Ordered Insertion?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Ordered Insertion is an insertion technique where every new element is placed directly into its sorted position at the moment of insertion, ensuring the collection is always sorted after every insertion.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="sort">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-sort">Sorting</span>27. Why is finding the insertion slot O(log n) but inserting into vector is O(n)?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Finding the slot uses Binary Search (lower_bound), which halves intervals in O(log n) time. However, inserting an element at index k in a contiguous array requires shifting all subsequent elements from index k to n - 1 one position to the right in memory, which takes linear O(n) time.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="sort">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-sort">Sorting</span>28. Why not simply push_back in O(1) and call std::sort() at the end?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Calling std::sort() on a vector takes O(n log n) time. If you insert k elements, sorting repeatedly costs O(k &times; n log n). With ordered insertion, inserting a single element costs O(n). Furthermore, maintaining sorted order ensures searches can be executed at any moment without delay.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="sort">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-sort">Sorting</span>29. What sorting algorithm does std::sort() in C++ use?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>In modern C++ STL implementations, std::sort() uses <strong>Introsort</strong> (hybrid of Quick Sort, Heap Sort, and Insertion Sort). It begins with Quick Sort, switches to Heap Sort if recursion depth exceeds 2 &times; log(n) to guarantee O(n log n) worst case, and finishes small partitions with Insertion Sort.</p>
+          </div>
+        </div>
+
+        <!-- 30-35: Complexity & Edge Cases -->
+        <div class="accordion-item" data-category="complexity">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Complexity</span>30. Can you summarize all project operations and their time complexities?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p><strong>Add Product:</strong> O(n) [Binary search O(log n) + vector shift O(n)]<br>
+            <strong>Search Product:</strong> O(log n) [Binary Search]<br>
+            <strong>Update Stock:</strong> O(n) [Search O(log n) + Prefix rebuild O(n)]<br>
+            <strong>Display All:</strong> O(n) [Linear traversal]<br>
+            <strong>Total Stock:</strong> O(1) [prefixSum.back()]<br>
+            <strong>Range Stock Query:</strong> O(log n) [Two binary searches O(log n) + O(1) subtraction]</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="complexity">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Complexity</span>31. What is the auxiliary space complexity of this system?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>The auxiliary space complexity is O(n), consumed by the prefixSum vector of size N + 1. All search and range query operations run with O(1) auxiliary space.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="complexity">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Complexity</span>32. What if start ID is greater than end ID in a range query?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>Our implementation includes defensive programming: if startId &gt; endId, it issues a helpful notice and automatically executes std::swap(startId, endId) before continuing, preventing inverted logic errors.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="complexity">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Complexity</span>33. What if a product has zero stock quantity?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>A zero-quantity product remains validly indexed in the vector with an "OUT OF STOCK" flag. In the prefix sum array, its contribution to cumulative sum is +0, which does not alter the cumulative sum of subsequent items.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="complexity">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Complexity</span>34. What advanced data structure could improve stock updates to O(log n)?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>A <strong>Fenwick Tree (Binary Indexed Tree)</strong> or a <strong>Segment Tree</strong>. Both allow point updates in O(log n) time and range sum queries in O(log n) time, replacing the O(n) full prefix sum rebuild at the expense of slightly higher algorithmic complexity.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item" data-category="complexity">
+          <button class="accordion-header">
+            <span><span class="accordion-badge badge-arch">Complexity</span>35. How would you defend this project to an external viva examiner?</span>
+            <span class="accordion-icon">&#9662;</span>
+          </button>
+          <div class="accordion-body">
+            <p>I would explain that this project bridges the gap between basic classroom data structures and real-world database indexing principles. By maintaining a sorted dynamic array, it demonstrates the interplay of ordered insertion, logarithmic binary search, and prefix sum precomputation to achieve optimal read analytics.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p><strong>Inventory Management System — DSA Mini Project</strong></p>
+      <p style="margin-top: 0.35rem;">Designed and developed by Vijay Kota for college-level Data Structures &amp; Algorithms viva and demonstration.</p>
+      <div class="footer-links">
+        <a href="https://github.com/vijayKota2776/Inventory-Management-System-DSA-Mini-Project-.git" target="_blank" rel="noopener">GitHub Repository</a>
+        <span>&bull;</span>
+        <a href="#overview">Back to Top</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
