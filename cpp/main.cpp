@@ -227,8 +227,7 @@ public:
         std::cout << "  Product Name  : " << p.name << "\n";
         std::cout << "  Stock Quantity: " << p.quantity;
         if (p.quantity == 0) std::cout << " (OUT OF STOCK)";
-        std::cout << "\n  Sorted Index  : " << index << "\n";
-        std::cout << "-------------------------------------------------\n";
+        std::cout << "\n-------------------------------------------------\n";
         return true;
     }
 
@@ -284,7 +283,7 @@ public:
         std::cout << "\n======================================================================\n";
         std::cout << "                     CURRENT PRODUCT INVENTORY                        \n";
         std::cout << "======================================================================\n";
-        std::cout << std::left << std::setw(8) << "Index" 
+        std::cout << std::left << std::setw(6) << "#" 
                   << std::setw(14) << "Product ID" 
                   << std::setw(28) << "Product Name" 
                   << std::setw(12) << "Quantity" 
@@ -293,14 +292,14 @@ public:
 
         for (size_t i = 0; i < products.size(); ++i) {
             std::string status = (products[i].quantity == 0) ? "OUT OF STOCK" : "IN STOCK";
-            std::cout << std::left << std::setw(8) << i 
+            std::cout << std::left << std::setw(6) << (i + 1) 
                       << std::setw(14) << products[i].id 
                       << std::setw(28) << products[i].name 
                       << std::setw(12) << products[i].quantity 
                       << status << "\n";
         }
         std::cout << "----------------------------------------------------------------------\n";
-        std::cout << " Total Products: " << products.size() << " | Stored in: " << filename << "\n";
+        std::cout << " Total Products: " << products.size() << "\n";
         std::cout << "======================================================================\n\n";
     }
 
@@ -352,13 +351,11 @@ public:
         // Prefix Sum formula: RangeSum = prefix[rightIdx + 1] - prefix[leftIdx]
         long long rangeSum = prefixSum[rightIdx + 1] - prefixSum[leftIdx];
 
-        std::cout << "\n----------------- RANGE STOCK CALCULATION -----------------\n";
-        std::cout << " Queried ID Range         : [" << startId << " .. " << endId << "]\n";
-        std::cout << " Matched Product ID Range : [" << products[leftIdx].id << " .. " << products[rightIdx].id << "]\n";
-        std::cout << " Formula Used             : prefix[" << (rightIdx + 1) << "] - prefix[" << leftIdx << "]\n";
-        std::cout << " Calculation              : " << prefixSum[rightIdx + 1] << " - " << prefixSum[leftIdx] 
-                  << " = " << rangeSum << " units\n";
-        std::cout << "-----------------------------------------------------------\n";
+        std::cout << "\n----------------- RANGE STOCK RESULT -----------------\n";
+        std::cout << " Product ID Range         : [" << startId << " .. " << endId << "]\n";
+        std::cout << " Matched Products         : ID #" << products[leftIdx].id << " to #" << products[rightIdx].id << "\n";
+        std::cout << " Total Stock in Range     : " << rangeSum << " units\n";
+        std::cout << "------------------------------------------------------\n";
 
         return rangeSum;
     }
@@ -375,18 +372,17 @@ void clearInputBuffer() {
 void printBanner() {
     std::cout << "\n===============================================================\n";
     std::cout << "                  INVENTORY MANAGEMENT SYSTEM                  \n";
-    std::cout << "    Maintain Quantities | Update Stock | Range Stock (DSA)     \n";
     std::cout << "===============================================================\n";
 }
 
 void printMenu() {
     std::cout << "\n------------------------- MENU --------------------------------\n";
     std::cout << "  1. Add New Product                                           \n";
-    std::cout << "  2. Search Product by ID (Binary Search)                      \n";
-    std::cout << "  3. Update Stock Quantity (Add / Deduct)                      \n";
+    std::cout << "  2. Search Product by ID                                      \n";
+    std::cout << "  3. Update Stock Quantity                                     \n";
     std::cout << "  4. Display All Products                                      \n";
-    std::cout << "  5. Calculate Total Stock (All Products)                      \n";
-    std::cout << "  6. Calculate Total Stock in ID Range (Prefix Sum)            \n";
+    std::cout << "  5. Calculate Total Stock                                     \n";
+    std::cout << "  6. Calculate Stock in ID Range                               \n";
     std::cout << "  0. Exit Application                                          \n";
     std::cout << "---------------------------------------------------------------\n";
     std::cout << " Enter your choice [0-6]: ";
@@ -471,14 +467,13 @@ int main() {
             case 5: {
                 long long total = inventory.getTotalStock();
                 std::cout << "\n=========================================\n";
-                std::cout << " Total Stock across all products: " << total << " units\n";
-                std::cout << " Time Complexity: O(1) via Prefix Sum\n";
+                std::cout << " Total Stock: " << total << " units\n";
                 std::cout << "=========================================\n";
                 break;
             }
             case 6: {
                 int startId, endId;
-                std::cout << "\n--- Calculate Stock Across Range of Product IDs ---\n";
+                std::cout << "\n--- Calculate Stock in ID Range ---\n";
                 std::cout << " Enter Start Product ID: ";
                 if (!(std::cin >> startId)) {
                     std::cout << " [!] Invalid start ID.\n";
