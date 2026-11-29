@@ -1,0 +1,7 @@
+# INVENTORY DATABASE FILE (Format: ID,Product_Name,Quantity)
+# Maintained in sorted order by Product ID for Binary Search
+101,Mechanical Keyboard,25
+102,Wireless Mouse,40
+103,USB-C Hub,12
+104,Gaming Monitor 27-inch,50
+105,Noise Cancelling Headphones,8

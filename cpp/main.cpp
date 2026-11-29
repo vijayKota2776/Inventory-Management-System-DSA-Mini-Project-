@@ -20,6 +20,8 @@
 #include <algorithm>
 #include <iomanip>
 #include <limits>
+#include <fstream>
+#include <sstream>
 
 // ============================================================================
 // 1. DATA STRUCTURE: Product Struct
@@ -409,6 +411,79 @@ public:
         addProduct(105, "Noise Cancelling Headphones", 8);
         std::cout << " [+] 5 Sample products loaded successfully for demonstration!\n";
     }
+
+    // ========================================================================
+    // FEATURE: Persistent File I/O (Save & Load)
+    // ========================================================================
+    /**
+     * @brief Saves the current inventory to a persistent text/CSV file.
+     * @param filename Path of the file to write to.
+     * @return true on success, false if file could not be opened.
+     */
+    bool saveToFile(const std::string& filename = "inventory_data.txt") const {
+        std::ofstream outFile(filename);
+        if (!outFile.is_open()) {
+            std::cout << " [!] Error: Could not open/create file '" << filename << "' for writing.\n";
+            return false;
+        }
+
+        // Header comments explaining file structure
+        outFile << "# INVENTORY DATABASE FILE (Format: ID,Product_Name,Quantity)\n";
+        outFile << "# Maintained in sorted order by Product ID for Binary Search\n";
+
+        for (const auto& prod : products) {
+            outFile << prod.id << "," << prod.name << "," << prod.quantity << "\n";
+        }
+
+        outFile.close();
+        std::cout << " [+] Successfully saved " << products.size() << " product(s) to '" << filename << "'.\n";
+        return true;
+    }
+
+    /**
+     * @brief Loads inventory records from a persistent text/CSV file.
+     * @param filename Path of the file to read from.
+     * @return true on success, false if file could not be opened.
+     */
+    bool loadFromFile(const std::string& filename = "inventory_data.txt") {
+        std::ifstream inFile(filename);
+        if (!inFile.is_open()) {
+            std::cout << " [!] Error: Could not open file '" << filename << "' for reading.\n";
+            return false;
+        }
+
+        products.clear();
+        std::string line;
+        int loadedCount = 0;
+
+        while (std::getline(inFile, line)) {
+            // Skip empty lines or comment lines starting with '#'
+            if (line.empty() || line[0] == '#') continue;
+
+            std::stringstream ss(line);
+            std::string idStr, name, qtyStr;
+
+            if (std::getline(ss, idStr, ',') &&
+                std::getline(ss, name, ',') &&
+                std::getline(ss, qtyStr)) {
+                
+                try {
+                    int id = std::stoi(idStr);
+                    int qty = std::stoi(qtyStr);
+                    // Add via ordered insertion
+                    addProduct(id, name, qty);
+                    loadedCount++;
+                } catch (...) {
+                    // Ignore malformed rows
+                }
+            }
+        }
+
+        inFile.close();
+        rebuildPrefixSum();
+        std::cout << " [+] Finished loading " << loadedCount << " product(s) from '" << filename << "'.\n";
+        return true;
+    }
 };
 
 // ============================================================================
@@ -437,9 +512,11 @@ void printMenu() {
     std::cout << "  7. View Prefix Sum Array Trace (Educational Walkthrough)     \n";
     std::cout << "  8. Load Sample Demo Data                                     \n";
     std::cout << "  9. Display DSA Complexity Table                              \n";
+    std::cout << " 10. Save Inventory to File (inventory_data.txt)               \n";
+    std::cout << " 11. Load Inventory from File (inventory_data.txt)             \n";
     std::cout << "  0. Exit Application                                          \n";
     std::cout << "---------------------------------------------------------------\n";
-    std::cout << " Enter your choice [0-9]: ";
+    std::cout << " Enter your choice [0-11]: ";
 }
 
 void printComplexityTable() {
@@ -596,12 +673,22 @@ int main() {
                 printComplexityTable();
                 break;
             }
+            case 10: {
+                std::cout << "\n--- Save Inventory to File ---\n";
+                inventory.saveToFile("inventory_data.txt");
+                break;
+            }
+            case 11: {
+                std::cout << "\n--- Load Inventory from File ---\n";
+                inventory.loadFromFile("inventory_data.txt");
+                break;
+            }
             case 0: {
                 std::cout << "\n Exiting Inventory Management System. Thank you!\n";
                 break;
             }
             default: {
-                std::cout << " [!] Unknown option (" << choice << "). Please select 0 to 9.\n";
+                std::cout << " [!] Unknown option (" << choice << "). Please select 0 to 11.\n";
                 break;
             }
         }
