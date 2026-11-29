@@ -263,9 +263,16 @@ public:
     }
 
     // ========================================================================
-    // FEATURE 3: Update Stock Quantity (Add / Deduct Stock)
+    // FEATURE 3: Update Stock Quantity
     // ========================================================================
-    bool updateStock(int id, int changeDelta) {
+    int getProductQuantity(int id, std::string& outName) const {
+        int idx = binarySearch(id);
+        if (idx == -1) return -1;
+        outName = products[idx].name;
+        return products[idx].quantity;
+    }
+
+    bool updateStockDirect(int id, int option, int amount) {
         if (products.empty()) {
             std::cout << " [!] Inventory is empty.\n";
             return false;
@@ -278,13 +285,33 @@ public:
         }
 
         int currentQty = products[index].quantity;
-        int newQty = currentQty + changeDelta;
+        int newQty = currentQty;
 
-        // Prevent negative stock
-        if (newQty < 0) {
-            std::cout << " [!] Error: Cannot deduct " << (-changeDelta) 
-                      << " units. Current stock is only " << currentQty 
-                      << " (negative stock prevented).\n";
+        if (option == 1) { // Add
+            if (amount < 0) {
+                std::cout << " [!] Error: Quantity to add cannot be negative.\n";
+                return false;
+            }
+            newQty = currentQty + amount;
+        } else if (option == 2) { // Deduct
+            if (amount < 0) {
+                std::cout << " [!] Error: Quantity to deduct cannot be negative.\n";
+                return false;
+            }
+            if (amount > currentQty) {
+                std::cout << " [!] Error: Cannot deduct " << amount 
+                          << " units. Current stock is only " << currentQty << ".\n";
+                return false;
+            }
+            newQty = currentQty - amount;
+        } else if (option == 3) { // Set exact
+            if (amount < 0) {
+                std::cout << " [!] Error: Stock quantity cannot be negative.\n";
+                return false;
+            }
+            newQty = amount;
+        } else {
+            std::cout << " [!] Invalid option.\n";
             return false;
         }
 
@@ -294,9 +321,10 @@ public:
         // Automatically save updated inventory to file
         saveToFile();
 
-        std::cout << " [*] Stock updated and saved to '" << filename << "':\n";
-        std::cout << "     Product: " << products[index].name << " (ID: " << id << ")\n";
-        std::cout << "     Stock  : " << currentQty << " -> " << newQty;
+        std::cout << "\n [+] Stock updated successfully:\n";
+        std::cout << "     Product       : " << products[index].name << " (ID: " << id << ")\n";
+        std::cout << "     Previous Stock: " << currentQty << "\n";
+        std::cout << "     Updated Stock : " << newQty;
         if (newQty == 0) std::cout << " (OUT OF STOCK)";
         std::cout << "\n";
         return true;
@@ -487,7 +515,7 @@ int main() {
                 break;
             }
             case 4: {
-                int id, delta;
+                int id;
                 std::cout << "\n--- Update Stock Quantity ---\n";
                 std::cout << " Enter Product ID: ";
                 if (!(std::cin >> id)) {
@@ -495,13 +523,42 @@ int main() {
                     clearInputBuffer();
                     break;
                 }
-                std::cout << " Enter Stock Delta (+ to add, - to deduct): ";
-                if (!(std::cin >> delta)) {
-                    std::cout << " [!] Invalid delta.\n";
+
+                std::string prodName;
+                int currQty = inventory.getProductQuantity(id, prodName);
+                if (currQty == -1) {
+                    std::cout << " [!] Product with ID " << id << " not found.\n";
+                    break;
+                }
+
+                std::cout << "\n Product: " << prodName << " | Current Stock: " << currQty << " units\n";
+                std::cout << "  1. Add Stock\n";
+                std::cout << "  2. Deduct Stock\n";
+                std::cout << "  3. Set Exact Stock Quantity\n";
+                std::cout << " Choose action [1-3]: ";
+
+                int opChoice, amount;
+                if (!(std::cin >> opChoice) || opChoice < 1 || opChoice > 3) {
+                    std::cout << " [!] Invalid option. Update cancelled.\n";
                     clearInputBuffer();
                     break;
                 }
-                inventory.updateStock(id, delta);
+
+                if (opChoice == 1) {
+                    std::cout << " Enter quantity to add: ";
+                } else if (opChoice == 2) {
+                    std::cout << " Enter quantity to deduct: ";
+                } else {
+                    std::cout << " Enter new total quantity: ";
+                }
+
+                if (!(std::cin >> amount)) {
+                    std::cout << " [!] Invalid quantity entered.\n";
+                    clearInputBuffer();
+                    break;
+                }
+
+                inventory.updateStockDirect(id, opChoice, amount);
                 break;
             }
             case 5: {
