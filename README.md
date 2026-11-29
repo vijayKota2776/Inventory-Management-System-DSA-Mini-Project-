@@ -26,13 +26,14 @@ Traditional introductory inventory applications rely on naive CRUD operations an
 
 - **Ordered Insertion (`addProduct`):** Inserts new products into their exact sorted slot by Product ID in $O(\log n)$ search + $O(n)$ element shifting.
 - **Duplicate Prevention:** Prevents duplicate Product IDs via fast logarithmic pre-checks.
+- **Remove Product (`removeProduct`):** Removes products by ID, shifts vector elements in $O(n)$, rebuilds the prefix sum array, and synchronizes persistent storage.
 - **Binary Search (`searchProduct`):** Iteratively halves search intervals to locate SKUs in $O(\log n)$ time and $O(1)$ auxiliary space.
-- **Stock Updates (`updateStock`):** Modifies quantities with invariant validation (preventing negative stock balances).
+- **Stock Updates (`updateStockDirect`):** Intuitive stock management allowing users to add, deduct, or set exact quantities while preventing negative stock balances.
 - **Total Stock Calculation (`getTotalStock`):** Evaluates total stock across all products in $O(1)$ time via `prefixSum.back()`.
 - **Arbitrary Range Stock Query (`getRangeStock`):** Uses `lower_bound` and `upper_bound` with Prefix Sum subtraction:
   $$\text{RangeSum} = \text{prefix}[R + 1] - \text{prefix}[L]$$
   Missing IDs within the range contribute zero stock automatically.
-- **Zero-Quantity Handling:** Distinguishes out-of-stock items without removing their metadata from the inventory index.
+- **Automatic File Persistence:** Automatically loads inventory from `inventory_data.txt` on startup and persists all mutations immediately to disk.
 - **Input Error Handling:** Robust against invalid menu inputs, negative numbers, inverted range boundaries, and empty inventory edge cases.
 
 ---
@@ -163,7 +164,18 @@ g++ -std=c++17 -Wall -Wextra cpp/main.cpp -o inventory
   0. Exit Application                                          
 ---------------------------------------------------------------
  Enter your choice [0-7]: 5
- [+] 5 Sample products loaded successfully for demonstration!
+
+======================================================================
+                     CURRENT PRODUCT INVENTORY                        
+======================================================================
+#     Product ID    Product Name                Quantity    Status
+----------------------------------------------------------------------
+1     101           Mechanical Keyboard         25          IN STOCK
+2     102           Wireless Mouse              50          IN STOCK
+3     103           USB-C Hub                   12          IN STOCK
+----------------------------------------------------------------------
+ Total Products: 3
+======================================================================
 ```
 
 ---
