@@ -99,6 +99,7 @@ No special conditional branching is required.
 | Operation | Algorithm / Mechanism | Time Complexity | Space Complexity | Technical Explanation |
 | :--- | :--- | :---: | :---: | :--- |
 | **Add Product** | Binary Search + Vector Insert | $O(n)$ | $O(1)$ | $O(\log n)$ to find slot; $O(n)$ to shift elements right; $O(n)$ to rebuild prefix. |
+| **Remove Product** | Binary Search + Vector Erase | $O(n)$ | $O(1)$ | $O(\log n)$ to find product; $O(n)$ to shift elements left; $O(n)$ to rebuild prefix. |
 | **Search Product** | Custom Binary Search | $O(\log n)$ | $O(1)$ | Iteratively halves the search interval until target is found or boundaries cross. |
 | **Update Stock** | Binary Search + Prefix Sync | $O(n)$ | $O(1)$ | $O(\log n)$ lookup; $O(1)$ value mutation; $O(n)$ single-pass prefix sum rebuild. |
 | **Display All** | Linear Traversal | $O(n)$ | $O(1)$ | Formats and outputs all $N$ records to standard output. |
@@ -121,6 +122,7 @@ inventory-management-dsa/
 │   ├── style.css         # Dark engineering developer dashboard styling
 │   └── script.js         # Interactive simulations, step-by-step visualizers & 35+ Viva FAQs
 │
+├── inventory_data.txt    # Persistent inventory database file
 ├── .gitignore            # Git ignore file for binaries and system files
 └── README.md             # Comprehensive project documentation & viva guide
 ```
@@ -147,23 +149,20 @@ g++ -std=c++17 -Wall -Wextra cpp/main.cpp -o inventory
 ### Example Terminal Interaction
 ```text
 ===============================================================
-           INVENTORY MANAGEMENT SYSTEM (DSA MINI PROJECT)      
-       Vector | Struct | Binary Search | Prefix Sum Array      
+                  INVENTORY MANAGEMENT SYSTEM                  
 ===============================================================
 
------------------------ MAIN MENU -----------------------------
-  1. Add New Product (Ordered Insertion by ID)                 
-  2. Search Product by ID (Binary Search - O(log n))           
-  3. Update Stock Quantity (Add / Deduct)                      
-  4. Display All Products (Sorted Table)                       
-  5. Calculate Total Stock (Prefix Sum - O(1))                 
-  6. Calculate Range Stock (Prefix Sum + Binary Search)        
-  7. View Prefix Sum Array Trace (Educational Walkthrough)     
-  8. Load Sample Demo Data                                     
-  9. Display DSA Complexity Table                              
+------------------------- MENU --------------------------------
+  1. Add New Product                                           
+  2. Remove Product                                            
+  3. Search Product by ID                                      
+  4. Update Stock Quantity                                     
+  5. Display All Products                                      
+  6. Calculate Total Stock                                     
+  7. Calculate Stock in ID Range                               
   0. Exit Application                                          
 ---------------------------------------------------------------
- Enter your choice [0-9]: 8
+ Enter your choice [0-7]: 5
  [+] 5 Sample products loaded successfully for demonstration!
 ```
 
